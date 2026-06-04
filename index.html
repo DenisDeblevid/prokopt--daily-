@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Renaître">
+<title>Renaître de la Soif — Pratique Stoïcienne</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noir: #0a0a0a;
+    --charbon: #111111;
+    --bronze: #8B6914;
+    --or: #C4961A;
+    --or-clair: #D4A853;
+    --cendre: #2a2a2a;
+    --gris: #666;
+    --blanc-casse: #f0ebe0;
+    --texte: #c8c0b0;
+    --accent: #8B6914;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background: var(--noir);
+    color: var(--texte);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  /* ÉCRAN D'ACCÈS */
+  #acces-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: var(--noir);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #acces-screen::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 60% 40%, rgba(139,105,20,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .logo-mark {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--bronze);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.3s;
+  }
+
+  .acces-titre {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    font-weight: 300;
+    color: var(--blanc-casse);
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.5s;
+  }
+
+  .acces-sous-titre {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--or-clair);
+    text-align: center;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.7s;
+  }
+
+  .separateur {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--bronze), transparent);
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 0.9s;
+  }
+
+  .acces-form {
+    width: 100%;
+    max-width: 340px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.1s;
+  }
+
+  .acces-form input {
+    width: 100%;
+    background: rgba(139,105,20,0.05);
+    border: 1px solid rgba(139,105,20,0.25);
+    color: var(--blanc-casse);
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-bottom: 1rem;
+  }
+
+  .acces-form input:focus {
+    border-color: var(--or);
+  }
+
+  .acces-form input::placeholder {
+    color: var(--gris);
+    letter-spacing: 0.2em;
+  }
+
+  .btn-acces {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--bronze);
+    color: var(--or-clair);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+  }
+
+  .btn-acces:hover {
+    background: rgba(139,105,20,0.15);
+    border-color: var(--or);
+  }
+
+  .erreur-msg {
+    color: #c0392b;
+    font-size: 0.85rem;
+    text-align: center;
+    margin-top: 0.75rem;
+    font-style: italic;
+    min-height: 1.2rem;
+  }
+
+  .acces-demo {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: var(--gris);
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* APP PRINCIPALE */
+  #app {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(139,105,20,0.15);
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+
+  .header-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--bronze);
+  }
+
+  .header-jour {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--or-clair);
+    font-style: italic;
+  }
+
+  .header-progress {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .progress-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--bronze);
+    transition: background 0.3s;
+  }
+
+  .progress-dot.actif {
+    background: var(--or);
+    border-color: var(--or);
+  }
+
+  .progress-dot.complete {
+    background: var(--bronze);
+  }
+
+  /* NAVIGATION JOURS */
+  .nav-jours {
+    display: flex;
+    overflow-x: auto;
+    padding: 1rem 1.5rem;
+    gap: 0.75rem;
+    border-bottom: 1px solid rgba(139,105,20,0.1);
+    scrollbar-width: none;
+  }
+
+  .nav-jours::-webkit-scrollbar { display: none; }
+
+  .btn-jour {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid rgba(139,105,20,0.2);
+    color: var(--gris);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .btn-jour.actif {
+    border-color: var(--or);
+    color: var(--or-clair);
+    background: rgba(139,105,20,0.1);
+  }
+
+  .btn-jour.complete {
+    border-color: var(--bronze);
+    color: var(--bronze);
+  }
+
+  .btn-jour:hover {
+    border-color: var(--or-clair);
+    color: var(--or-clair);
+  }
+
+  /* CONTENU PRINCIPAL */
+  .app-content {
+    flex: 1;
+    padding: 2rem 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .jour-header {
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .jour-numero {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--bronze);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .jour-titre {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    font-weight: 300;
+    color: var(--blanc-casse);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+
+  .jour-concept {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--or-clair);
+    font-size: 1rem;
+  }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.2s; }
+  .section:nth-child(4) { animation-delay: 0.3s; }
+  .section:nth-child(5) { animation-delay: 0.4s; }
+  .section:nth-child(6) { animation-delay: 0.5s; }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: var(--bronze);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(139,105,20,0.2);
+  }
+
+  /* CITATION */
+  .citation-bloc {
+    background: rgba(139,105,20,0.04);
+    border-left: 2px solid var(--bronze);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .citation-texte {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--blanc-casse);
+    line-height: 1.7;
+    margin-bottom: 0.5rem;
+  }
+
+  .citation-auteur {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--bronze);
+  }
+
+  /* PRINCIPE & DECODAGE */
+  .texte-bloc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--texte);
+  }
+
+  /* PROMPT */
+  .prompt-bloc {
+    background: rgba(139,105,20,0.06);
+    border: 1px solid rgba(139,105,20,0.2);
+    padding: 1.25rem 1.5rem;
+    position: relative;
+  }
+
+  .prompt-texte {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--blanc-casse);
+    font-style: italic;
+  }
+
+  .prompt-texte .variable {
+    color: var(--or-clair);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .btn-copier {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    background: transparent;
+    border: 1px solid rgba(139,105,20,0.3);
+    color: var(--bronze);
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn-copier:hover {
+    background: rgba(139,105,20,0.1);
+    border-color: var(--or);
+    color: var(--or-clair);
+  }
+
+  .btn-copier.copie {
+    border-color: #27ae60;
+    color: #27ae60;
+  }
+
+  /* EXERCICE */
+  .exercice-bloc {
+    background: rgba(139,105,20,0.04);
+    border: 1px solid rgba(139,105,20,0.15);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .exercice-texte {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--texte);
+    margin-bottom: 1rem;
+  }
+
+  /* ZONE DE RÉPONSE */
+  .reponse-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(139,105,20,0.2);
+    border-radius: 0;
+    color: var(--blanc-casse);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    padding: 1rem 1.25rem;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .reponse-textarea:focus {
+    border-color: rgba(139,105,20,0.5);
+  }
+
+  .reponse-textarea::placeholder {
+    color: var(--gris);
+    font-style: italic;
+  }
+
+  /* QUESTION DU SOIR */
+  .question-bloc {
+    background: rgba(139,105,20,0.03);
+    border: 1px solid rgba(139,105,20,0.15);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .question-texte {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--or-clair);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  /* BOUTON VALIDER */
+  .btn-valider {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--bronze);
+    color: var(--or-clair);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .btn-valider:hover {
+    background: rgba(139,105,20,0.15);
+    border-color: var(--or);
+  }
+
+  .btn-valider.complete {
+    border-color: #27ae60;
+    color: #27ae60;
+  }
+
+  /* MESSAGE COMPLETION */
+  .completion-msg {
+    text-align: center;
+    padding: 2rem;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .completion-msg.visible {
+    opacity: 1;
+  }
+
+  .completion-symbole {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--or);
+  }
+
+  .completion-texte {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--or-clair);
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  .app-footer {
+    padding: 1.5rem;
+    text-align: center;
+    border-top: 1px solid rgba(139,105,20,0.1);
+  }
+
+  .footer-motto {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--bronze);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--noir); }
+  ::-webkit-scrollbar-thumb { background: var(--bronze); }
+</style>
+</head>
+<body>
+
+<!-- ÉCRAN D'ACCÈS -->
+<div id="acces-screen">
+  <div class="logo-mark">Renaître de la Soif</div>
+  <h1 class="acces-titre">Prokoptôn<br>Daily</h1>
+  <p class="acces-sous-titre">7 jours de pratique stoïcienne</p>
+  <div class="separateur"></div>
+  <div class="acces-form">
+    <input type="password" id="code-input" placeholder="CODE D'ACCÈS" autocomplete="off" />
+    <button class="btn-acces" onclick="verifierCode()">ENTRER</button>
+    <p class="erreur-msg" id="erreur-msg"></p>
+  </div>
+  <p class="acces-demo">Code démo : <strong style="color:var(--or-clair)">SOIF2024</strong></p>
+</div>
+
+<!-- APPLICATION -->
+<div id="app">
+
+  <header class="app-header">
+    <div class="header-brand">Renaître · Prokoptôn</div>
+    <div class="header-jour" id="header-jour">Jour 1</div>
+    <div class="header-progress" id="header-progress"></div>
+  </header>
+
+  <nav class="nav-jours" id="nav-jours"></nav>
+
+  <main class="app-content" id="app-content"></main>
+
+  <footer class="app-footer">
+    <div class="footer-motto">Arkeï Prokoptô</div>
+  </footer>
+
+</div>
+
+<script>
+// ============================================================
+// DONNÉES — 7 JOURS
+// ============================================================
+const JOURS = [
+  {
+    id: 1,
+    titre: "La Dichotomie du Contrôle",
+    concept: "Eph' hèmin — ce qui dépend de nous",
+    citation: {
+      texte: "Parmi les choses qui existent, certaines dépendent de nous, d'autres ne dépendent pas de nous.",
+      auteur: "Épictète, Manuel §1"
+    },
+    principe: "Il existe deux catégories dans tout ce qui t'arrive. Ce que tu maîtrises : tes jugements, tes intentions, tes réponses. Ce que tu ne maîtrises pas : le corps, la réputation, l'opinion des autres, les circonstances. La sagesse commence au moment où tu cesses de confondre les deux.",
+    prompt: "Applique la dichotomie du contrôle d'Épictète à [ma situation actuelle]. Identifie précisément ce qui dépend de moi et ce qui n'en dépend pas. Donne-moi 3 actions concrètes pour aujourd'hui basées uniquement sur ce qui est en mon pouvoir.",
+    exercice: "Prends la première difficulté qui occupe ton esprit ce matin. Trace une ligne. D'un côté : ce qui dépend de toi. De l'autre : ce qui ne dépend pas de toi. Concentre toute ton énergie d'aujourd'hui sur la première colonne. Ignore consciemment la seconde.",
+    question: "Ce soir : qu'est-ce que j'ai tenté de contrôler aujourd'hui qui ne dépendait pas de moi — et quelle énergie ai-je gaspillée dans ce combat ?",
+    placeholder_matin: "Quelle difficulté occupe ton esprit ce matin ? Qu'as-tu inscrit dans chaque colonne ?",
+    placeholder_soir: "Ta réponse à la question du soir..."
+  },
+  {
+    id: 2,
+    titre: "L'Obstacle est la Voie",
+    concept: "Amor Fati — aimer ce qui arrive",
+    citation: {
+      texte: "L'obstacle à l'action fait avancer l'action. Ce qui se dresse sur le chemin devient le chemin.",
+      auteur: "Marc Aurèle, Méditations IV·20"
+    },
+    principe: "Marc Aurèle ne dit pas que l'obstacle disparaît. Il dit qu'il se transforme. Ce qui te résiste n'est pas un ennemi — c'est un carburant. La résistance révèle où ta force doit aller. Chaque difficulté contient sa propre solution si tu changes de regard.",
+    prompt: "Selon la philosophie stoïcienne et la pensée de Marc Aurèle, comment puis-je transformer [mon obstacle actuel] en élan ? Identifie ce que cet obstacle révèle sur moi, ce qu'il m'enseigne, et les 3 actions concrètes que je peux poser cette semaine.",
+    exercice: "Identifie l'obstacle principal de ta vie en ce moment. Écris-le en une phrase. Maintenant retourne-le : qu'est-ce que cet obstacle t'oblige à développer ? Quelle force dort en toi que seul cet obstacle peut réveiller ? Écris la réponse sans te censurer.",
+    question: "Ce soir : si cet obstacle n'existait pas, serais-je en train de développer la même force ? Qu'est-ce qu'il m'a appris aujourd'hui que le confort n'aurait jamais pu m'enseigner ?",
+    placeholder_matin: "Ton obstacle principal et ce qu'il t'oblige à développer...",
+    placeholder_soir: "Ce que l'obstacle t'a appris aujourd'hui..."
+  },
+  {
+    id: 3,
+    titre: "La Prohairesis",
+    concept: "La faculté de choix — ce qui est absolument nôtre",
+    citation: {
+      texte: "La maladie est un obstacle pour le corps, mais non pour la volonté, à moins qu'elle ne le veuille elle-même.",
+      auteur: "Épictète, Manuel §9"
+    },
+    principe: "La prohairesis est ta faculté de choix délibéré. C'est la seule chose que personne ne peut t'enlever — ni les circonstances, ni les autres, ni le temps. Même enchaîné, même au fond de l'échec le plus total, ta prohairesis reste libre. C'est la citadelle intérieure de Marc Aurèle.",
+    prompt: "Je traverse [situation difficile]. En appliquant le concept stoïcien de prohairesis, aide-moi à identifier les choix qui restent entièrement les miens dans cette situation. Que choisirais Épictète de faire à ma place ? Donne-moi un exercice concret pour aujourd'hui.",
+    exercice: "Avant de prendre ta première décision importante aujourd'hui — fais une pause de 60 secondes. Demande-toi : est-ce que je réagis ou est-ce que je choisis ? Est-ce que cette action vient de ma prohairesis ou de la pression extérieure ? Agis seulement si la réponse est claire.",
+    question: "Ce soir : combien de fois ai-je réagi par réflexe aujourd'hui plutôt que de choisir délibérément ? Dans quelle situation aurais-je pu exercer ma prohairesis avec plus de clarté ?",
+    placeholder_matin: "Ta première décision et ton processus de choix délibéré...",
+    placeholder_soir: "Les moments où tu as réagi vs choisi délibérément..."
+  },
+  {
+    id: 4,
+    titre: "L'Examen du Soir",
+    concept: "Prosochê — l'attention à soi-même",
+    citation: {
+      texte: "Chaque soir avant de dormir, demande-toi : qu'ai-je fait de mal ? Qu'ai-je accompli ? Qu'ai-je omis de faire ?",
+      auteur: "Sénèque, De Ira III·36"
+    },
+    principe: "Sénèque pratiquait l'examen du soir chaque jour sans exception. Pas par culpabilité — par lucidité. La prosochê, l'attention à soi-même, est une pratique active. Tu ne te juges pas. Tu t'observes. Comme un général qui fait le bilan de la journée pour mieux préparer le lendemain.",
+    prompt: "Joue le rôle de Sénèque qui m'interroge sur ma journée d'aujourd'hui. Voici ce qui s'est passé : [décris ta journée en quelques lignes]. Pose-moi les questions que Sénèque poserait — sans indulgence mais avec bienveillance. Aide-moi à voir ce que je n'ai pas encore vu.",
+    exercice: "Ce soir, prends 10 minutes. Assieds-toi. Écris sans filtre les réponses aux trois questions de Sénèque : Qu'ai-je fait qui s'éloignait de mes valeurs ? Qu'ai-je accompli qui en était proche ? Qu'ai-je omis de faire que j'aurais dû faire ? Pas de jugement — seulement de la clarté.",
+    question: "Ce soir : si Sénèque lisait le récit de ma journée, que dirait-il que j'ai encore du mal à m'avouer ?",
+    placeholder_matin: "Ton intention pour aujourd'hui — ce que tu veux pouvoir te dire ce soir...",
+    placeholder_soir: "Tes réponses aux trois questions de Sénèque..."
+  },
+  {
+    id: 5,
+    titre: "Le Memento Mori",
+    concept: "La mort comme maître de vie",
+    citation: {
+      texte: "Que chaque jour soit comme une vie complète en lui-même.",
+      auteur: "Sénèque, Lettres à Lucilius"
+    },
+    principe: "Les stoïciens méditaient sur la mort non par morbidité — par urgence. Memento mori signifie : souviens-toi que tu mourras. Ce n'est pas une sentence. C'est une invitation à vivre pleinement maintenant. Ce qui peut disparaître demain — as-tu vraiment pris le temps de le voir aujourd'hui ?",
+    prompt: "En appliquant la pratique stoïcienne du memento mori, aide-moi à regarder [domaine de ma vie] avec les yeux de quelqu'un qui sait que le temps est compté. Qu'est-ce que je reporte que je ne devrais pas reporter ? Qu'est-ce que je néglige que je regretterais de ne pas avoir fait ? Donne-moi une action concrète pour aujourd'hui.",
+    exercice: "Imagine que c'est le dernier mardi de ta vie. (Ou le dernier jeudi — peu importe le jour.) Comment passes-tu cette journée différemment ? Qu'est-ce que tu dis à quelqu'un que tu ne lui as pas encore dit ? Qu'est-ce que tu fais que tu repousses depuis trop longtemps ? Fais une seule de ces choses aujourd'hui.",
+    question: "Ce soir : si c'était ma dernière journée, qu'est-ce que j'aurais voulu faire différemment ? Qu'est-ce que je peux encore changer demain ?",
+    placeholder_matin: "Ce que tu ferais différemment si c'était ton dernier jour — et l'action que tu choisis aujourd'hui...",
+    placeholder_soir: "Ce que tu aurais voulu faire différemment..."
+  },
+  {
+    id: 6,
+    titre: "Le Logos Universel",
+    concept: "S'aligner avec la raison du monde",
+    citation: {
+      texte: "Vis selon la nature. Ce qui est conforme à la raison universelle est conforme à ta nature profonde.",
+      auteur: "Marc Aurèle, Méditations"
+    },
+    principe: "Pour les stoïciens, le Logos est la raison qui organise l'univers entier. Chaque être humain porte une étincelle de ce Logos — c'est ce qu'ils appelaient le pneuma, le souffle. Agir selon le Logos, c'est agir en accord avec ce qu'on est profondément — non pas ce que les autres attendent, non pas ce que la peur dicte.",
+    prompt: "En te basant sur la philosophie stoïcienne du Logos universel, aide-moi à comprendre si [ma décision ou ma direction actuelle] est alignée avec ce que je suis profondément. Quels signaux me montrent que je suis ou non en accord avec ma nature ? Que ferais Marc Aurèle à ma place ?",
+    exercice: "Prends une décision que tu dois prendre en ce moment — grande ou petite. Pose cette question : est-ce que cette décision me rapproche de qui je suis profondément, ou est-ce qu'elle m'en éloigne pour satisfaire autre chose ? Écris la réponse. Puis agis en conséquence.",
+    question: "Ce soir : dans quelle mesure ai-je été fidèle à ma nature profonde aujourd'hui — et non à ce que les circonstances ou les autres attendaient de moi ?",
+    placeholder_matin: "La décision et ta réponse honnête sur l'alignement avec ta nature profonde...",
+    placeholder_soir: "Ton niveau de fidélité à ta nature aujourd'hui..."
+  },
+  {
+    id: 7,
+    titre: "Le Prokoptôn",
+    concept: "Celui qui progresse — la voie sans fin",
+    citation: {
+      texte: "Je ne suis pas sage, et pour nourrir ta malveillance, je ne le serai pas. Exige donc de moi non pas que je sois égal aux meilleurs, mais que je sois meilleur que les mauvais.",
+      auteur: "Sénèque, Lettres à Lucilius"
+    },
+    principe: "Le Prokoptôn n'est pas le sage accompli — c'est celui qui avance. Épictète, Marc Aurèle, Sénèque ne se proclamaient pas sages. Ils se proclamaient en chemin. C'est cette humilité active qui caractérise la philosophie stoïcienne : non pas la perfection comme but, mais la progression comme pratique quotidienne.",
+    prompt: "En te basant sur le concept stoïcien de Prokoptôn — celui qui progresse — aide-moi à faire le bilan de cette semaine de pratique. Dans quel domaine [de ma vie ou de ma pratique] ai-je progressé, même imperceptiblement ? Qu'est-ce que les 7 jours passés m'ont appris sur moi-même ? Que dois-je continuer ?",
+    exercice: "C'est le 7ème jour. Relis ce que tu as écrit cette semaine — tes réponses du matin, tes questions du soir. Cherche le fil. Qu'est-ce qui revient ? Qu'est-ce qui a changé dans ta façon de te voir ? Écris une phrase qui résume la leçon de cette semaine. Une seule phrase. La plus honnête possible.",
+    question: "Ce soir — et pour les jours à venir : qui est le Prokoptôn que j'aperçois en moi ? Quelle soif cette semaine a-t-elle nommée ?",
+    placeholder_matin: "Ton bilan de la semaine — le fil que tu retrouves dans tes réponses...",
+    placeholder_soir: "La phrase qui résume ta leçon de cette semaine..."
+  }
+];
+
+// ============================================================
+// ÉTAT
+// ============================================================
+let jourActif = 1;
+const CODE_VALIDE = "SOIF2024";
+
+// ============================================================
+// ACCÈS
+// ============================================================
+function verifierCode() {
+  const input = document.getElementById('code-input').value.trim().toUpperCase();
+  const erreur = document.getElementById('erreur-msg');
+
+  if (input === CODE_VALIDE) {
+    document.getElementById('acces-screen').style.display = 'none';
+    const app = document.getElementById('app');
+    app.style.display = 'flex';
+    initialiserApp();
+  } else {
+    erreur.textContent = "Code incorrect. Vérifiez votre email d'accès.";
+    setTimeout(() => erreur.textContent = '', 3000);
+  }
+}
+
+document.getElementById('code-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') verifierCode();
+});
+
+// ============================================================
+// INITIALISATION
+// ============================================================
+function initialiserApp() {
+  construireNavigation();
+  mettreAJourProgress();
+  afficherJour(jourActif);
+}
+
+function construireNavigation() {
+  const nav = document.getElementById('nav-jours');
+  nav.innerHTML = '';
+  JOURS.forEach(j => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-jour' + (j.id === jourActif ? ' actif' : '') + (estComplete(j.id) ? ' complete' : '');
+    btn.textContent = `Jour ${j.id}`;
+    btn.onclick = () => afficherJour(j.id);
+    nav.appendChild(btn);
+  });
+}
+
+function mettreAJourProgress() {
+  const container = document.getElementById('header-progress');
+  container.innerHTML = '';
+  JOURS.forEach(j => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (j.id === jourActif ? ' actif' : '') + (estComplete(j.id) ? ' complete' : '');
+    container.appendChild(dot);
+  });
+}
+
+// ============================================================
+// STOCKAGE LOCAL
+// ============================================================
+function cle(jourId, type) {
+  return `prokoptон_j${jourId}_${type}`;
+}
+
+function sauvegarder(jourId, type, valeur) {
+  localStorage.setItem(cle(jourId, type), valeur);
+}
+
+function charger(jourId, type) {
+  return localStorage.getItem(cle(jourId, type)) || '';
+}
+
+function estComplete(jourId) {
+  return localStorage.getItem(cle(jourId, 'complete')) === '1';
+}
+
+function marquerComplete(jourId) {
+  localStorage.setItem(cle(jourId, 'complete'), '1');
+}
+
+// ============================================================
+// AFFICHAGE JOUR
+// ============================================================
+function afficherJour(id) {
+  jourActif = id;
+  const j = JOURS.find(x => x.id === id);
+  if (!j) return;
+
+  document.getElementById('header-jour').textContent = `Jour ${id}`;
+  construireNavigation();
+  mettreAJourProgress();
+
+  const promptTexteFormate = j.prompt.replace(/\[([^\]]+)\]/g, '<span class="variable">[$1]</span>');
+  const complete = estComplete(id);
+
+  const html = `
+    <div class="jour-header">
+      <div class="jour-numero">Jour ${id} · Pratique Stoïcienne</div>
+      <h2 class="jour-titre">${j.titre}</h2>
+      <p class="jour-concept">${j.concept}</p>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Citation du jour</div>
+      <div class="citation-bloc">
+        <p class="citation-texte">« ${j.citation.texte} »</p>
+        <p class="citation-auteur">— ${j.citation.auteur}</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Le Principe</div>
+      <p class="texte-bloc">${j.principe}</p>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Prompt à utiliser</div>
+      <div class="prompt-bloc">
+        <p class="prompt-texte" id="prompt-texte-${id}">${promptTexteFormate}</p>
+        <button class="btn-copier" id="btn-copier-${id}" onclick="copierPrompt(${id})">
+          ⬜ COPIER LE PROMPT
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">L'Exercice du jour</div>
+      <div class="exercice-bloc">
+        <p class="exercice-texte">${j.exercice}</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ma réponse — ce matin</div>
+      <textarea 
+        class="reponse-textarea" 
+        id="reponse-matin-${id}"
+        placeholder="${j.placeholder_matin}"
+        oninput="sauvegarder(${id}, 'matin', this.value)"
+      >${charger(id, 'matin')}</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Question du soir</div>
+      <div class="question-bloc">
+        <p class="question-texte">${j.question}</p>
+        <textarea 
+          class="reponse-textarea" 
+          id="reponse-soir-${id}"
+          placeholder="${j.placeholder_soir}"
+          oninput="sauvegarder(${id}, 'soir', this.value)"
+        >${charger(id, 'soir')}</textarea>
+      </div>
+    </div>
+
+    <button 
+      class="btn-valider${complete ? ' complete' : ''}" 
+      id="btn-valider-${id}"
+      onclick="validerJour(${id})"
+    >
+      ${complete ? '✓ JOURNÉE COMPLÈTE' : 'VALIDER MA JOURNÉE'}
+    </button>
+
+    <div class="completion-msg${complete ? ' visible' : ''}" id="completion-${id}">
+      <div class="completion-symbole">◈</div>
+      <p class="completion-texte">${id < 7 ? `Bien. Demain, Jour ${id + 1} t'attend.<br><em>Arkeï Prokoptô.</em>` : `Tu as complété les 7 jours.<br><em>La soif, tu l'as nommée. Continue à avancer.</em>`}</p>
+    </div>
+  `;
+
+  const content = document.getElementById('app-content');
+  content.innerHTML = html;
+  content.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// COPIER PROMPT
+// ============================================================
+function copierPrompt(id) {
+  const j = JOURS.find(x => x.id === id);
+  navigator.clipboard.writeText(j.prompt).then(() => {
+    const btn = document.getElementById(`btn-copier-${id}`);
+    btn.textContent = '✓ COPIÉ';
+    btn.classList.add('copie');
+    setTimeout(() => {
+      btn.textContent = '⬜ COPIER LE PROMPT';
+      btn.classList.remove('copie');
+    }, 2000);
+  });
+}
+
+// ============================================================
+// VALIDER JOUR
+// ============================================================
+function validerJour(id) {
+  marquerComplete(id);
+  const btn = document.getElementById(`btn-valider-${id}`);
+  btn.textContent = '✓ JOURNÉE COMPLÈTE';
+  btn.classList.add('complete');
+  const msg = document.getElementById(`completion-${id}`);
+  msg.classList.add('visible');
+  construireNavigation();
+  mettreAJourProgress();
+
+  // Auto-scroll vers le message
+  setTimeout(() => msg.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+}
+</script>
+</body>
+</html>
