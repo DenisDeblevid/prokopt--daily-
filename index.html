@@ -5,910 +5,404 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Renaître">
 <title>Renaître de la Soif — Pratique Stoïcienne</title>
-<link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --noir: #0a0a0a;
-    --charbon: #111111;
-    --bronze: #8B6914;
-    --or: #C4961A;
-    --or-clair: #D4A853;
-    --cendre: #2a2a2a;
-    --gris: #666;
-    --blanc-casse: #f0ebe0;
-    --texte: #c8c0b0;
-    --accent: #8B6914;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html, body {
-    height: 100%;
-    background: var(--noir);
-    color: var(--texte);
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    overflow-x: hidden;
-  }
-
-  /* ÉCRAN D'ACCÈS */
-  #acces-screen {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    background: var(--noir);
-    position: relative;
-    overflow: hidden;
-  }
-
-  #acces-screen::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(ellipse at 60% 40%, rgba(139,105,20,0.08) 0%, transparent 60%);
-    pointer-events: none;
-  }
-
-  .logo-mark {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.4em;
-    color: var(--bronze);
-    text-transform: uppercase;
-    margin-bottom: 3rem;
-    opacity: 0;
-    animation: fadeUp 1s ease forwards 0.3s;
-  }
-
-  .acces-titre {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(2.2rem, 8vw, 3.5rem);
-    font-weight: 300;
-    color: var(--blanc-casse);
-    text-align: center;
-    line-height: 1.2;
-    margin-bottom: 0.5rem;
-    opacity: 0;
-    animation: fadeUp 1s ease forwards 0.5s;
-  }
-
-  .acces-sous-titre {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 1.1rem;
-    color: var(--or-clair);
-    text-align: center;
-    margin-bottom: 3rem;
-    opacity: 0;
-    animation: fadeUp 1s ease forwards 0.7s;
-  }
-
-  .separateur {
-    width: 60px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--bronze), transparent);
-    margin: 0 auto 3rem;
-    opacity: 0;
-    animation: fadeUp 1s ease forwards 0.9s;
-  }
-
-  .acces-form {
-    width: 100%;
-    max-width: 340px;
-    opacity: 0;
-    animation: fadeUp 1s ease forwards 1.1s;
-  }
-
-  .acces-form input {
-    width: 100%;
-    background: rgba(139,105,20,0.05);
-    border: 1px solid rgba(139,105,20,0.25);
-    color: var(--blanc-casse);
-    font-family: 'Cinzel', serif;
-    font-size: 0.9rem;
-    letter-spacing: 0.3em;
-    padding: 1rem 1.5rem;
-    text-align: center;
-    outline: none;
-    transition: border-color 0.3s;
-    margin-bottom: 1rem;
-  }
-
-  .acces-form input:focus {
-    border-color: var(--or);
-  }
-
-  .acces-form input::placeholder {
-    color: var(--gris);
-    letter-spacing: 0.2em;
-  }
-
-  .btn-acces {
-    width: 100%;
-    background: transparent;
-    border: 1px solid var(--bronze);
-    color: var(--or-clair);
-    font-family: 'Cinzel', serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.35em;
-    padding: 1rem;
-    cursor: pointer;
-    transition: all 0.3s;
-    text-transform: uppercase;
-  }
-
-  .btn-acces:hover {
-    background: rgba(139,105,20,0.15);
-    border-color: var(--or);
-  }
-
-  .erreur-msg {
-    color: #c0392b;
-    font-size: 0.85rem;
-    text-align: center;
-    margin-top: 0.75rem;
-    font-style: italic;
-    min-height: 1.2rem;
-  }
-
-  .acces-demo {
-    margin-top: 2rem;
-    font-size: 0.8rem;
-    color: var(--gris);
-    text-align: center;
-    font-style: italic;
-  }
-
-  /* APP PRINCIPALE */
-  #app {
-    display: none;
-    min-height: 100vh;
-    flex-direction: column;
-  }
-
-  /* HEADER */
-  .app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid rgba(139,105,20,0.15);
-    position: sticky;
-    top: 0;
-    background: rgba(10,10,10,0.95);
-    backdrop-filter: blur(10px);
-    z-index: 100;
-  }
-
-  .header-brand {
-    font-family: 'Cinzel', serif;
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-    color: var(--bronze);
-  }
-
-  .header-jour {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 0.95rem;
-    color: var(--or-clair);
-    font-style: italic;
-  }
-
-  .header-progress {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-  }
-
-  .progress-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    border: 1px solid var(--bronze);
-    transition: background 0.3s;
-  }
-
-  .progress-dot.actif {
-    background: var(--or);
-    border-color: var(--or);
-  }
-
-  .progress-dot.complete {
-    background: var(--bronze);
-  }
-
-  /* NAVIGATION JOURS */
-  .nav-jours {
-    display: flex;
-    overflow-x: auto;
-    padding: 1rem 1.5rem;
-    gap: 0.75rem;
-    border-bottom: 1px solid rgba(139,105,20,0.1);
-    scrollbar-width: none;
-  }
-
-  .nav-jours::-webkit-scrollbar { display: none; }
-
-  .btn-jour {
-    flex-shrink: 0;
-    background: transparent;
-    border: 1px solid rgba(139,105,20,0.2);
-    color: var(--gris);
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    padding: 0.5rem 1rem;
-    cursor: pointer;
-    transition: all 0.3s;
-    white-space: nowrap;
-  }
-
-  .btn-jour.actif {
-    border-color: var(--or);
-    color: var(--or-clair);
-    background: rgba(139,105,20,0.1);
-  }
-
-  .btn-jour.complete {
-    border-color: var(--bronze);
-    color: var(--bronze);
-  }
-
-  .btn-jour:hover {
-    border-color: var(--or-clair);
-    color: var(--or-clair);
-  }
-
-  /* CONTENU PRINCIPAL */
-  .app-content {
-    flex: 1;
-    padding: 2rem 1.5rem;
-    max-width: 680px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .jour-header {
-    margin-bottom: 2.5rem;
-    opacity: 0;
-    animation: fadeUp 0.6s ease forwards;
-  }
-
-  .jour-numero {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.4em;
-    color: var(--bronze);
-    text-transform: uppercase;
-    margin-bottom: 0.75rem;
-  }
-
-  .jour-titre {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.8rem, 6vw, 2.5rem);
-    font-weight: 300;
-    color: var(--blanc-casse);
-    line-height: 1.2;
-    margin-bottom: 0.5rem;
-  }
-
-  .jour-concept {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    color: var(--or-clair);
-    font-size: 1rem;
-  }
-
-  /* SECTIONS */
-  .section {
-    margin-bottom: 2rem;
-    opacity: 0;
-    animation: fadeUp 0.6s ease forwards;
-  }
-
-  .section:nth-child(2) { animation-delay: 0.1s; }
-  .section:nth-child(3) { animation-delay: 0.2s; }
-  .section:nth-child(4) { animation-delay: 0.3s; }
-  .section:nth-child(5) { animation-delay: 0.4s; }
-  .section:nth-child(6) { animation-delay: 0.5s; }
-
-  .section-label {
-    font-family: 'Cinzel', serif;
-    font-size: 0.6rem;
-    letter-spacing: 0.35em;
-    color: var(--bronze);
-    text-transform: uppercase;
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .section-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(139,105,20,0.2);
-  }
-
-  /* CITATION */
-  .citation-bloc {
-    background: rgba(139,105,20,0.04);
-    border-left: 2px solid var(--bronze);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .citation-texte {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: var(--blanc-casse);
-    line-height: 1.7;
-    margin-bottom: 0.5rem;
-  }
-
-  .citation-auteur {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.25em;
-    color: var(--bronze);
-  }
-
-  /* PRINCIPE & DECODAGE */
-  .texte-bloc {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--texte);
-  }
-
-  /* PROMPT */
-  .prompt-bloc {
-    background: rgba(139,105,20,0.06);
-    border: 1px solid rgba(139,105,20,0.2);
-    padding: 1.25rem 1.5rem;
-    position: relative;
-  }
-
-  .prompt-texte {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--blanc-casse);
-    font-style: italic;
-  }
-
-  .prompt-texte .variable {
-    color: var(--or-clair);
-    font-style: normal;
-    font-weight: 600;
-  }
-
-  .btn-copier {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    background: transparent;
-    border: 1px solid rgba(139,105,20,0.3);
-    color: var(--bronze);
-    font-family: 'Cinzel', serif;
-    font-size: 0.6rem;
-    letter-spacing: 0.25em;
-    padding: 0.5rem 1rem;
-    cursor: pointer;
-    transition: all 0.3s;
-  }
-
-  .btn-copier:hover {
-    background: rgba(139,105,20,0.1);
-    border-color: var(--or);
-    color: var(--or-clair);
-  }
-
-  .btn-copier.copie {
-    border-color: #27ae60;
-    color: #27ae60;
-  }
-
-  /* EXERCICE */
-  .exercice-bloc {
-    background: rgba(139,105,20,0.04);
-    border: 1px solid rgba(139,105,20,0.15);
-    padding: 1.25rem 1.5rem;
-  }
-
-  .exercice-texte {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--texte);
-    margin-bottom: 1rem;
-  }
-
-  /* ZONE DE RÉPONSE */
-  .reponse-textarea {
-    width: 100%;
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(139,105,20,0.2);
-    border-radius: 0;
-    color: var(--blanc-casse);
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1rem;
-    line-height: 1.7;
-    padding: 1rem 1.25rem;
-    resize: vertical;
-    min-height: 100px;
-    outline: none;
-    transition: border-color 0.3s;
-  }
-
-  .reponse-textarea:focus {
-    border-color: rgba(139,105,20,0.5);
-  }
-
-  .reponse-textarea::placeholder {
-    color: var(--gris);
-    font-style: italic;
-  }
-
-  /* QUESTION DU SOIR */
-  .question-bloc {
-    background: rgba(139,105,20,0.03);
-    border: 1px solid rgba(139,105,20,0.15);
-    padding: 1.25rem 1.5rem;
-  }
-
-  .question-texte {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 1.05rem;
-    color: var(--or-clair);
-    line-height: 1.7;
-    margin-bottom: 1rem;
-  }
-
-  /* BOUTON VALIDER */
-  .btn-valider {
-    width: 100%;
-    background: transparent;
-    border: 1px solid var(--bronze);
-    color: var(--or-clair);
-    font-family: 'Cinzel', serif;
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-    padding: 1rem;
-    cursor: pointer;
-    transition: all 0.3s;
-    margin-top: 1.5rem;
-    text-transform: uppercase;
-  }
-
-  .btn-valider:hover {
-    background: rgba(139,105,20,0.15);
-    border-color: var(--or);
-  }
-
-  .btn-valider.complete {
-    border-color: #27ae60;
-    color: #27ae60;
-  }
-
-  /* MESSAGE COMPLETION */
-  .completion-msg {
-    text-align: center;
-    padding: 2rem;
-    opacity: 0;
-    transition: opacity 0.5s;
-  }
-
-  .completion-msg.visible {
-    opacity: 1;
-  }
-
-  .completion-symbole {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-    color: var(--or);
-  }
-
-  .completion-texte {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 1.1rem;
-    color: var(--or-clair);
-    line-height: 1.6;
-  }
-
-  /* FOOTER */
-  .app-footer {
-    padding: 1.5rem;
-    text-align: center;
-    border-top: 1px solid rgba(139,105,20,0.1);
-  }
-
-  .footer-motto {
-    font-family: 'Cinzel', serif;
-    font-size: 0.65rem;
-    letter-spacing: 0.4em;
-    color: var(--bronze);
-  }
-
-  /* ANIMATIONS */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 3px; }
-  ::-webkit-scrollbar-track { background: var(--noir); }
-  ::-webkit-scrollbar-thumb { background: var(--bronze); }
+:root {
+  --noir: #0a0a0a;
+  --bronze: #8B6914;
+  --or: #C4961A;
+  --or-clair: #D4A853;
+  --gris: #777;
+  --gris-clair: #999;
+  --blanc-casse: #f0ebe0;
+  --texte: #ccc0a8;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; background:var(--noir); color:var(--texte); font-family:'Cormorant Garamond',Georgia,serif; font-size:18px; overflow-x:hidden; }
+
+/* FOND */
+.bg-statue { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.bg-statue::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 65% 35%, rgba(139,105,20,0.07) 0%, transparent 55%); }
+.bg-statue svg { position:absolute; right:-5%; top:5%; width:55%; max-width:420px; opacity:0.045; filter:sepia(1) brightness(1.5); }
+
+/* ACCÈS */
+#acces-screen { position:relative; z-index:10; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2rem; }
+.logo-acces { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.5em; color:var(--bronze); text-transform:uppercase; margin-bottom:2.5rem; opacity:0; animation:fadeUp 1s ease forwards 0.3s; }
+.titre-acces { font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,10vw,4.2rem); font-weight:300; color:var(--blanc-casse); text-align:center; line-height:1.15; margin-bottom:0.6rem; opacity:0; animation:fadeUp 1s ease forwards 0.5s; }
+.sous-titre-acces { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem; color:var(--or-clair); text-align:center; margin-bottom:3rem; opacity:0; animation:fadeUp 1s ease forwards 0.7s; }
+.sep { width:50px; height:1px; background:linear-gradient(90deg,transparent,var(--bronze),transparent); margin:0 auto 3rem; opacity:0; animation:fadeUp 1s ease forwards 0.9s; }
+.form-acces { width:100%; max-width:320px; opacity:0; animation:fadeUp 1s ease forwards 1.1s; }
+.form-acces input { width:100%; background:rgba(139,105,20,0.06); border:1px solid rgba(139,105,20,0.3); color:var(--blanc-casse); font-family:'Cinzel',serif; font-size:0.95rem; letter-spacing:0.35em; padding:1rem 1.5rem; text-align:center; outline:none; transition:border-color 0.3s; margin-bottom:1rem; }
+.form-acces input:focus { border-color:var(--or); }
+.form-acces input::placeholder { color:var(--gris); letter-spacing:0.2em; }
+.btn-acces { width:100%; background:transparent; border:1px solid var(--bronze); color:var(--or-clair); font-family:'Cinzel',serif; font-size:0.75rem; letter-spacing:0.4em; padding:1rem; cursor:pointer; transition:all 0.3s; }
+.btn-acces:hover { background:rgba(139,105,20,0.15); border-color:var(--or); }
+.erreur { color:#c0392b; font-size:0.9rem; text-align:center; margin-top:0.75rem; font-style:italic; min-height:1.4rem; }
+.demo-hint { margin-top:2rem; font-size:0.85rem; color:var(--gris); text-align:center; font-style:italic; }
+
+/* APP */
+#app { display:none; flex-direction:column; min-height:100vh; position:relative; z-index:5; }
+
+/* HEADER */
+.app-header { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.5rem; border-bottom:1px solid rgba(139,105,20,0.18); position:sticky; top:0; background:rgba(10,10,10,0.96); backdrop-filter:blur(12px); z-index:100; }
+.header-brand { font-family:'Cinzel',serif; font-size:0.7rem; letter-spacing:0.3em; color:var(--bronze); }
+.header-centre { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.05rem; color:var(--or-clair); }
+.header-dots { display:flex; gap:5px; }
+.dot { width:7px; height:7px; border-radius:50%; border:1px solid rgba(139,105,20,0.4); transition:all 0.3s; }
+.dot.actif { background:var(--or); border-color:var(--or); }
+.dot.fait { background:var(--bronze); border-color:var(--bronze); }
+
+/* NAV */
+.nav-wrapper { border-bottom:1px solid rgba(139,105,20,0.12); background:rgba(10,10,10,0.92); position:sticky; top:56px; z-index:99; }
+.nav-jours { display:flex; overflow-x:auto; padding:0.9rem 1rem; gap:0.6rem; scrollbar-width:none; scroll-behavior:smooth; }
+.nav-jours::-webkit-scrollbar { display:none; }
+.btn-jour { flex-shrink:0; display:flex; align-items:center; gap:0.4rem; background:transparent; border:1px solid rgba(139,105,20,0.2); color:var(--gris); font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.2em; padding:0.55rem 1rem; cursor:pointer; transition:all 0.3s; white-space:nowrap; }
+.btn-jour.actif { border-color:var(--or); color:var(--or-clair); background:rgba(139,105,20,0.12); box-shadow:0 0 12px rgba(139,105,20,0.15); }
+.btn-jour.fait { border-color:rgba(139,105,20,0.35); color:rgba(139,105,20,0.6); background:rgba(139,105,20,0.04); }
+.btn-jour.verrouille { border-color:rgba(139,105,20,0.1); color:rgba(139,105,20,0.3); cursor:default; opacity:0.6; }
+.icone-verrou { font-size:0.7rem; }
+.btn-cahier { flex-shrink:0; background:transparent; border:1px solid rgba(139,105,20,0.35); color:var(--or-clair); font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.2em; padding:0.55rem 1.1rem; cursor:pointer; transition:all 0.3s; white-space:nowrap; margin-left:0.5rem; }
+.btn-cahier:hover,.btn-cahier.actif { background:rgba(139,105,20,0.12); border-color:var(--or); }
+
+/* CONTENU */
+.app-content { flex:1; padding:2rem 1.5rem 3rem; max-width:700px; margin:0 auto; width:100%; }
+
+/* EN-TÊTE JOUR */
+.jour-header { margin-bottom:2.5rem; opacity:0; animation:fadeUp 0.5s ease forwards; }
+.jour-numero { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.45em; color:var(--bronze); margin-bottom:0.75rem; }
+.jour-titre { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,7vw,2.8rem); font-weight:300; color:var(--blanc-casse); line-height:1.2; margin-bottom:0.4rem; }
+.jour-concept { font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--or-clair); font-size:1.05rem; }
+
+/* SECTIONS */
+.section { margin-bottom:2.2rem; opacity:0; animation:fadeUp 0.5s ease forwards; }
+.section:nth-child(2){animation-delay:0.08s} .section:nth-child(3){animation-delay:0.16s} .section:nth-child(4){animation-delay:0.24s} .section:nth-child(5){animation-delay:0.32s} .section:nth-child(6){animation-delay:0.40s} .section:nth-child(7){animation-delay:0.48s}
+.section-label { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.38em; color:var(--bronze); text-transform:uppercase; margin-bottom:0.85rem; display:flex; align-items:center; gap:0.75rem; }
+.section-label::after { content:''; flex:1; height:1px; background:rgba(139,105,20,0.2); }
+
+.citation-bloc { background:rgba(139,105,20,0.05); border-left:2px solid var(--bronze); padding:1.4rem 1.6rem; }
+.citation-texte { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.2rem; color:var(--blanc-casse); line-height:1.7; margin-bottom:0.6rem; }
+.citation-auteur { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.25em; color:var(--bronze); }
+.texte-bloc { font-size:1.1rem; line-height:1.85; color:var(--texte); }
+
+.prompt-bloc { background:rgba(139,105,20,0.06); border:1px solid rgba(139,105,20,0.25); padding:1.4rem 1.6rem; }
+.prompt-texte { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.1rem; line-height:1.75; color:var(--blanc-casse); }
+.variable { color:var(--or-clair); font-style:normal; font-weight:600; }
+.btn-copier { display:inline-flex; align-items:center; gap:0.5rem; margin-top:1rem; background:transparent; border:1px solid rgba(139,105,20,0.3); color:var(--bronze); font-family:'Cinzel',serif; font-size:0.6rem; letter-spacing:0.25em; padding:0.55rem 1.1rem; cursor:pointer; transition:all 0.3s; }
+.btn-copier:hover { background:rgba(139,105,20,0.1); border-color:var(--or); color:var(--or-clair); }
+.btn-copier.copie { border-color:#27ae60; color:#27ae60; }
+
+.exercice-bloc { background:rgba(139,105,20,0.04); border:1px solid rgba(139,105,20,0.15); padding:1.4rem 1.6rem; }
+.exercice-texte { font-size:1.1rem; line-height:1.85; color:var(--texte); }
+
+.reponse-wrap { position:relative; }
+.reponse-textarea { width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(139,105,20,0.2); color:var(--blanc-casse); font-family:'Cormorant Garamond',serif; font-size:1.1rem; line-height:1.75; padding:1.1rem 1.4rem; resize:vertical; min-height:110px; outline:none; transition:border-color 0.3s; }
+.reponse-textarea:focus { border-color:rgba(139,105,20,0.5); }
+.reponse-textarea::placeholder { color:var(--gris); font-style:italic; }
+.saved-indicator { font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.2em; color:#27ae60; margin-top:0.4rem; opacity:0; transition:opacity 0.5s; }
+.saved-indicator.visible { opacity:1; }
+
+.question-bloc { background:rgba(139,105,20,0.03); border:1px solid rgba(139,105,20,0.15); padding:1.4rem 1.6rem; }
+.question-texte { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem; color:var(--or-clair); line-height:1.7; margin-bottom:1.1rem; }
+
+.btn-valider { width:100%; background:transparent; border:1px solid var(--bronze); color:var(--or-clair); font-family:'Cinzel',serif; font-size:0.72rem; letter-spacing:0.32em; padding:1.1rem; cursor:pointer; transition:all 0.3s; margin-top:1.5rem; }
+.btn-valider:hover { background:rgba(139,105,20,0.15); border-color:var(--or); }
+.btn-valider.complete { border-color:#27ae60; color:#27ae60; cursor:default; }
+
+.completion-msg { text-align:center; padding:2rem 1rem; opacity:0; transition:opacity 0.6s; }
+.completion-msg.visible { opacity:1; }
+.completion-symbole { font-size:1.8rem; color:var(--or); margin-bottom:0.75rem; }
+.completion-texte { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem; color:var(--or-clair); line-height:1.65; }
+
+/* VERROU */
+.jour-verrouille { text-align:center; padding:4rem 2rem; opacity:0; animation:fadeUp 0.5s ease forwards; }
+.verrou-icone { font-size:3rem; color:var(--bronze); margin-bottom:1.5rem; opacity:0.5; }
+.verrou-titre { font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:300; color:var(--blanc-casse); margin-bottom:0.75rem; }
+.verrou-texte { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--gris-clair); line-height:1.7; max-width:320px; margin:0 auto; }
+
+/* CAHIER */
+#vue-cahier { flex:1; padding:2rem 1.5rem 3rem; max-width:700px; margin:0 auto; width:100%; }
+.cahier-header { margin-bottom:2.5rem; opacity:0; animation:fadeUp 0.5s ease forwards; }
+.cahier-titre { font-family:'Cormorant Garamond',serif; font-size:clamp(1.8rem,6vw,2.5rem); font-weight:300; color:var(--blanc-casse); margin-bottom:0.4rem; }
+.cahier-sous-titre { font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--or-clair); font-size:1rem; }
+.cahier-vide { text-align:center; padding:3rem 1rem; font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--gris); font-size:1.05rem; line-height:1.8; }
+.cahier-entree { margin-bottom:2.5rem; opacity:0; animation:fadeUp 0.5s ease forwards; border-left:2px solid rgba(139,105,20,0.3); padding-left:1.5rem; }
+.cahier-entree-titre { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.3em; color:var(--bronze); margin-bottom:0.5rem; }
+.cahier-entree-concept { font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--or-clair); font-size:0.95rem; margin-bottom:1rem; }
+.cahier-reponse-label { font-family:'Cinzel',serif; font-size:0.58rem; letter-spacing:0.25em; color:rgba(139,105,20,0.6); margin-bottom:0.4rem; margin-top:0.75rem; }
+.cahier-reponse-texte { font-family:'Cormorant Garamond',serif; font-size:1.05rem; line-height:1.8; color:var(--texte); white-space:pre-wrap; background:rgba(139,105,20,0.03); padding:0.75rem 1rem; border:1px solid rgba(139,105,20,0.1); }
+.cahier-vide-reponse { font-style:italic; color:var(--gris); font-size:0.95rem; padding:0.5rem 0; }
+
+/* FOOTER */
+.app-footer { padding:1.25rem; text-align:center; border-top:1px solid rgba(139,105,20,0.1); }
+.footer-motto { font-family:'Cinzel',serif; font-size:0.62rem; letter-spacing:0.45em; color:var(--bronze); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-track{background:var(--noir)} ::-webkit-scrollbar-thumb{background:var(--bronze)}
 </style>
 </head>
 <body>
 
-<!-- ÉCRAN D'ACCÈS -->
-<div id="acces-screen">
-  <div class="logo-mark">Renaître de la Soif</div>
-  <h1 class="acces-titre">Prokoptôn<br>Daily</h1>
-  <p class="acces-sous-titre">7 jours de pratique stoïcienne</p>
-  <div class="separateur"></div>
-  <div class="acces-form">
-    <input type="password" id="code-input" placeholder="CODE D'ACCÈS" autocomplete="off" />
-    <button class="btn-acces" onclick="verifierCode()">ENTRER</button>
-    <p class="erreur-msg" id="erreur-msg"></p>
-  </div>
-  <p class="acces-demo">Code démo : <strong style="color:var(--or-clair)">SOIF2024</strong></p>
+<div class="bg-statue">
+  <svg viewBox="0 0 300 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="80" y="430" width="140" height="40" rx="2" fill="#C4961A" opacity="0.6"/>
+    <rect x="95" y="415" width="110" height="20" rx="1" fill="#C4961A" opacity="0.5"/>
+    <path d="M100 410 C85 380 75 340 80 290 C85 240 90 210 100 190 L200 190 C210 210 215 240 220 290 C225 340 215 380 200 410 Z" fill="#C4961A" opacity="0.4"/>
+    <path d="M115 200 C112 250 110 300 108 380" stroke="#C4961A" stroke-width="1.5" opacity="0.5"/>
+    <path d="M140 195 C138 245 136 300 134 390" stroke="#C4961A" stroke-width="1" opacity="0.4"/>
+    <path d="M165 195 C163 245 161 300 162 390" stroke="#C4961A" stroke-width="1" opacity="0.4"/>
+    <path d="M185 200 C184 248 183 300 185 375" stroke="#C4961A" stroke-width="1.5" opacity="0.5"/>
+    <ellipse cx="150" cy="192" rx="58" ry="12" fill="#C4961A" opacity="0.35"/>
+    <rect x="135" y="155" width="30" height="40" rx="8" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="150" cy="130" rx="42" ry="50" fill="#C4961A" opacity="0.38"/>
+    <path d="M125 95 C130 80 145 72 158 75 C170 78 178 88 180 100" stroke="#C4961A" stroke-width="1.5" opacity="0.5" fill="none"/>
+    <path d="M148 110 L144 130 L150 133" stroke="#C4961A" stroke-width="1.5" opacity="0.5" fill="none"/>
+    <path d="M143 145 C147 148 153 148 157 145" stroke="#C4961A" stroke-width="1.2" opacity="0.4" fill="none"/>
+    <ellipse cx="138" cy="112" rx="7" ry="5" stroke="#C4961A" stroke-width="1" opacity="0.4" fill="none"/>
+    <ellipse cx="160" cy="110" rx="6" ry="4.5" stroke="#C4961A" stroke-width="1" opacity="0.35" fill="none"/>
+    <path d="M131 106 C135 103 141 103 145 106" stroke="#C4961A" stroke-width="1.2" opacity="0.4" fill="none"/>
+    <path d="M154 104 C157 101 163 101 166 104" stroke="#C4961A" stroke-width="1.2" opacity="0.35" fill="none"/>
+    <path d="M112 95 C115 75 128 62 150 58 C172 62 185 75 188 95" stroke="#C4961A" stroke-width="1.5" opacity="0.45" fill="none"/>
+    <path d="M118 88 C122 78 132 68 142 65" stroke="#C4961A" stroke-width="2" opacity="0.5" fill="none"/>
+    <path d="M182 88 C178 78 168 68 158 65" stroke="#C4961A" stroke-width="2" opacity="0.5" fill="none"/>
+    <ellipse cx="122" cy="83" rx="6" ry="3" transform="rotate(-30 122 83)" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="130" cy="73" rx="6" ry="3" transform="rotate(-15 130 73)" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="142" cy="67" rx="6" ry="3" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="158" cy="67" rx="6" ry="3" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="170" cy="73" rx="6" ry="3" transform="rotate(15 170 73)" fill="#C4961A" opacity="0.4"/>
+    <ellipse cx="178" cy="83" rx="6" ry="3" transform="rotate(30 178 83)" fill="#C4961A" opacity="0.4"/>
+    <path d="M108 120 C104 125 104 135 108 140" stroke="#C4961A" stroke-width="1.2" opacity="0.35" fill="none"/>
+    <path d="M130 155 C135 165 145 170 155 170 C165 170 175 165 172 155" stroke="#C4961A" stroke-width="1.2" opacity="0.3" fill="none"/>
+  </svg>
 </div>
 
-<!-- APPLICATION -->
-<div id="app">
+<div id="acces-screen">
+  <div class="logo-acces">Renaître de la Soif</div>
+  <h1 class="titre-acces">Prokoptôn<br>Daily</h1>
+  <p class="sous-titre-acces">7 jours de pratique stoïcienne</p>
+  <div class="sep"></div>
+  <div class="form-acces">
+    <input type="password" id="code-input" placeholder="CODE D'ACCÈS" autocomplete="off"/>
+    <button class="btn-acces" onclick="verifierCode()">ENTRER</button>
+    <p class="erreur" id="erreur-msg"></p>
+  </div>
+  <p class="demo-hint">Code démo : <strong style="color:var(--or-clair)">SOIF2024</strong></p>
+</div>
 
+<div id="app">
   <header class="app-header">
     <div class="header-brand">Renaître · Prokoptôn</div>
-    <div class="header-jour" id="header-jour">Jour 1</div>
-    <div class="header-progress" id="header-progress"></div>
+    <div class="header-centre" id="header-centre">Jour 1</div>
+    <div class="header-dots" id="header-dots"></div>
   </header>
-
-  <nav class="nav-jours" id="nav-jours"></nav>
-
+  <div class="nav-wrapper">
+    <nav class="nav-jours" id="nav-jours"></nav>
+  </div>
   <main class="app-content" id="app-content"></main>
-
-  <footer class="app-footer">
-    <div class="footer-motto">Arkeï Prokoptô</div>
-  </footer>
-
+  <div id="vue-cahier" style="display:none"></div>
+  <footer class="app-footer"><div class="footer-motto">Arkeï Prokoptô</div></footer>
 </div>
 
 <script>
-// ============================================================
-// DONNÉES — 7 JOURS
-// ============================================================
 const JOURS = [
-  {
-    id: 1,
-    titre: "La Dichotomie du Contrôle",
-    concept: "Eph' hèmin — ce qui dépend de nous",
-    citation: {
-      texte: "Parmi les choses qui existent, certaines dépendent de nous, d'autres ne dépendent pas de nous.",
-      auteur: "Épictète, Manuel §1"
-    },
-    principe: "Il existe deux catégories dans tout ce qui t'arrive. Ce que tu maîtrises : tes jugements, tes intentions, tes réponses. Ce que tu ne maîtrises pas : le corps, la réputation, l'opinion des autres, les circonstances. La sagesse commence au moment où tu cesses de confondre les deux.",
-    prompt: "Applique la dichotomie du contrôle d'Épictète à [ma situation actuelle]. Identifie précisément ce qui dépend de moi et ce qui n'en dépend pas. Donne-moi 3 actions concrètes pour aujourd'hui basées uniquement sur ce qui est en mon pouvoir.",
-    exercice: "Prends la première difficulté qui occupe ton esprit ce matin. Trace une ligne. D'un côté : ce qui dépend de toi. De l'autre : ce qui ne dépend pas de toi. Concentre toute ton énergie d'aujourd'hui sur la première colonne. Ignore consciemment la seconde.",
-    question: "Ce soir : qu'est-ce que j'ai tenté de contrôler aujourd'hui qui ne dépendait pas de moi — et quelle énergie ai-je gaspillée dans ce combat ?",
-    placeholder_matin: "Quelle difficulté occupe ton esprit ce matin ? Qu'as-tu inscrit dans chaque colonne ?",
-    placeholder_soir: "Ta réponse à la question du soir..."
-  },
-  {
-    id: 2,
-    titre: "L'Obstacle est la Voie",
-    concept: "Amor Fati — aimer ce qui arrive",
-    citation: {
-      texte: "L'obstacle à l'action fait avancer l'action. Ce qui se dresse sur le chemin devient le chemin.",
-      auteur: "Marc Aurèle, Méditations IV·20"
-    },
-    principe: "Marc Aurèle ne dit pas que l'obstacle disparaît. Il dit qu'il se transforme. Ce qui te résiste n'est pas un ennemi — c'est un carburant. La résistance révèle où ta force doit aller. Chaque difficulté contient sa propre solution si tu changes de regard.",
-    prompt: "Selon la philosophie stoïcienne et la pensée de Marc Aurèle, comment puis-je transformer [mon obstacle actuel] en élan ? Identifie ce que cet obstacle révèle sur moi, ce qu'il m'enseigne, et les 3 actions concrètes que je peux poser cette semaine.",
-    exercice: "Identifie l'obstacle principal de ta vie en ce moment. Écris-le en une phrase. Maintenant retourne-le : qu'est-ce que cet obstacle t'oblige à développer ? Quelle force dort en toi que seul cet obstacle peut réveiller ? Écris la réponse sans te censurer.",
-    question: "Ce soir : si cet obstacle n'existait pas, serais-je en train de développer la même force ? Qu'est-ce qu'il m'a appris aujourd'hui que le confort n'aurait jamais pu m'enseigner ?",
-    placeholder_matin: "Ton obstacle principal et ce qu'il t'oblige à développer...",
-    placeholder_soir: "Ce que l'obstacle t'a appris aujourd'hui..."
-  },
-  {
-    id: 3,
-    titre: "La Prohairesis",
-    concept: "La faculté de choix — ce qui est absolument nôtre",
-    citation: {
-      texte: "La maladie est un obstacle pour le corps, mais non pour la volonté, à moins qu'elle ne le veuille elle-même.",
-      auteur: "Épictète, Manuel §9"
-    },
-    principe: "La prohairesis est ta faculté de choix délibéré. C'est la seule chose que personne ne peut t'enlever — ni les circonstances, ni les autres, ni le temps. Même enchaîné, même au fond de l'échec le plus total, ta prohairesis reste libre. C'est la citadelle intérieure de Marc Aurèle.",
-    prompt: "Je traverse [situation difficile]. En appliquant le concept stoïcien de prohairesis, aide-moi à identifier les choix qui restent entièrement les miens dans cette situation. Que choisirais Épictète de faire à ma place ? Donne-moi un exercice concret pour aujourd'hui.",
-    exercice: "Avant de prendre ta première décision importante aujourd'hui — fais une pause de 60 secondes. Demande-toi : est-ce que je réagis ou est-ce que je choisis ? Est-ce que cette action vient de ma prohairesis ou de la pression extérieure ? Agis seulement si la réponse est claire.",
-    question: "Ce soir : combien de fois ai-je réagi par réflexe aujourd'hui plutôt que de choisir délibérément ? Dans quelle situation aurais-je pu exercer ma prohairesis avec plus de clarté ?",
-    placeholder_matin: "Ta première décision et ton processus de choix délibéré...",
-    placeholder_soir: "Les moments où tu as réagi vs choisi délibérément..."
-  },
-  {
-    id: 4,
-    titre: "L'Examen du Soir",
-    concept: "Prosochê — l'attention à soi-même",
-    citation: {
-      texte: "Chaque soir avant de dormir, demande-toi : qu'ai-je fait de mal ? Qu'ai-je accompli ? Qu'ai-je omis de faire ?",
-      auteur: "Sénèque, De Ira III·36"
-    },
-    principe: "Sénèque pratiquait l'examen du soir chaque jour sans exception. Pas par culpabilité — par lucidité. La prosochê, l'attention à soi-même, est une pratique active. Tu ne te juges pas. Tu t'observes. Comme un général qui fait le bilan de la journée pour mieux préparer le lendemain.",
-    prompt: "Joue le rôle de Sénèque qui m'interroge sur ma journée d'aujourd'hui. Voici ce qui s'est passé : [décris ta journée en quelques lignes]. Pose-moi les questions que Sénèque poserait — sans indulgence mais avec bienveillance. Aide-moi à voir ce que je n'ai pas encore vu.",
-    exercice: "Ce soir, prends 10 minutes. Assieds-toi. Écris sans filtre les réponses aux trois questions de Sénèque : Qu'ai-je fait qui s'éloignait de mes valeurs ? Qu'ai-je accompli qui en était proche ? Qu'ai-je omis de faire que j'aurais dû faire ? Pas de jugement — seulement de la clarté.",
-    question: "Ce soir : si Sénèque lisait le récit de ma journée, que dirait-il que j'ai encore du mal à m'avouer ?",
-    placeholder_matin: "Ton intention pour aujourd'hui — ce que tu veux pouvoir te dire ce soir...",
-    placeholder_soir: "Tes réponses aux trois questions de Sénèque..."
-  },
-  {
-    id: 5,
-    titre: "Le Memento Mori",
-    concept: "La mort comme maître de vie",
-    citation: {
-      texte: "Que chaque jour soit comme une vie complète en lui-même.",
-      auteur: "Sénèque, Lettres à Lucilius"
-    },
-    principe: "Les stoïciens méditaient sur la mort non par morbidité — par urgence. Memento mori signifie : souviens-toi que tu mourras. Ce n'est pas une sentence. C'est une invitation à vivre pleinement maintenant. Ce qui peut disparaître demain — as-tu vraiment pris le temps de le voir aujourd'hui ?",
-    prompt: "En appliquant la pratique stoïcienne du memento mori, aide-moi à regarder [domaine de ma vie] avec les yeux de quelqu'un qui sait que le temps est compté. Qu'est-ce que je reporte que je ne devrais pas reporter ? Qu'est-ce que je néglige que je regretterais de ne pas avoir fait ? Donne-moi une action concrète pour aujourd'hui.",
-    exercice: "Imagine que c'est le dernier mardi de ta vie. (Ou le dernier jeudi — peu importe le jour.) Comment passes-tu cette journée différemment ? Qu'est-ce que tu dis à quelqu'un que tu ne lui as pas encore dit ? Qu'est-ce que tu fais que tu repousses depuis trop longtemps ? Fais une seule de ces choses aujourd'hui.",
-    question: "Ce soir : si c'était ma dernière journée, qu'est-ce que j'aurais voulu faire différemment ? Qu'est-ce que je peux encore changer demain ?",
-    placeholder_matin: "Ce que tu ferais différemment si c'était ton dernier jour — et l'action que tu choisis aujourd'hui...",
-    placeholder_soir: "Ce que tu aurais voulu faire différemment..."
-  },
-  {
-    id: 6,
-    titre: "Le Logos Universel",
-    concept: "S'aligner avec la raison du monde",
-    citation: {
-      texte: "Vis selon la nature. Ce qui est conforme à la raison universelle est conforme à ta nature profonde.",
-      auteur: "Marc Aurèle, Méditations"
-    },
-    principe: "Pour les stoïciens, le Logos est la raison qui organise l'univers entier. Chaque être humain porte une étincelle de ce Logos — c'est ce qu'ils appelaient le pneuma, le souffle. Agir selon le Logos, c'est agir en accord avec ce qu'on est profondément — non pas ce que les autres attendent, non pas ce que la peur dicte.",
-    prompt: "En te basant sur la philosophie stoïcienne du Logos universel, aide-moi à comprendre si [ma décision ou ma direction actuelle] est alignée avec ce que je suis profondément. Quels signaux me montrent que je suis ou non en accord avec ma nature ? Que ferais Marc Aurèle à ma place ?",
-    exercice: "Prends une décision que tu dois prendre en ce moment — grande ou petite. Pose cette question : est-ce que cette décision me rapproche de qui je suis profondément, ou est-ce qu'elle m'en éloigne pour satisfaire autre chose ? Écris la réponse. Puis agis en conséquence.",
-    question: "Ce soir : dans quelle mesure ai-je été fidèle à ma nature profonde aujourd'hui — et non à ce que les circonstances ou les autres attendaient de moi ?",
-    placeholder_matin: "La décision et ta réponse honnête sur l'alignement avec ta nature profonde...",
-    placeholder_soir: "Ton niveau de fidélité à ta nature aujourd'hui..."
-  },
-  {
-    id: 7,
-    titre: "Le Prokoptôn",
-    concept: "Celui qui progresse — la voie sans fin",
-    citation: {
-      texte: "Je ne suis pas sage, et pour nourrir ta malveillance, je ne le serai pas. Exige donc de moi non pas que je sois égal aux meilleurs, mais que je sois meilleur que les mauvais.",
-      auteur: "Sénèque, Lettres à Lucilius"
-    },
-    principe: "Le Prokoptôn n'est pas le sage accompli — c'est celui qui avance. Épictète, Marc Aurèle, Sénèque ne se proclamaient pas sages. Ils se proclamaient en chemin. C'est cette humilité active qui caractérise la philosophie stoïcienne : non pas la perfection comme but, mais la progression comme pratique quotidienne.",
-    prompt: "En te basant sur le concept stoïcien de Prokoptôn — celui qui progresse — aide-moi à faire le bilan de cette semaine de pratique. Dans quel domaine [de ma vie ou de ma pratique] ai-je progressé, même imperceptiblement ? Qu'est-ce que les 7 jours passés m'ont appris sur moi-même ? Que dois-je continuer ?",
-    exercice: "C'est le 7ème jour. Relis ce que tu as écrit cette semaine — tes réponses du matin, tes questions du soir. Cherche le fil. Qu'est-ce qui revient ? Qu'est-ce qui a changé dans ta façon de te voir ? Écris une phrase qui résume la leçon de cette semaine. Une seule phrase. La plus honnête possible.",
-    question: "Ce soir — et pour les jours à venir : qui est le Prokoptôn que j'aperçois en moi ? Quelle soif cette semaine a-t-elle nommée ?",
-    placeholder_matin: "Ton bilan de la semaine — le fil que tu retrouves dans tes réponses...",
-    placeholder_soir: "La phrase qui résume ta leçon de cette semaine..."
-  }
+  { id:1, titre:"La Dichotomie du Contrôle", concept:"Eph' hèmin — ce qui dépend de nous", citation:{texte:"Parmi les choses qui existent, certaines dépendent de nous, d'autres ne dépendent pas de nous.",auteur:"Épictète, Manuel §1"}, principe:"Il existe deux catégories dans tout ce qui t'arrive. Ce que tu maîtrises : tes jugements, tes intentions, tes réponses. Ce que tu ne maîtrises pas : le corps, la réputation, l'opinion des autres, les circonstances. La sagesse commence au moment où tu cesses de confondre les deux.", prompt:"Applique la dichotomie du contrôle d'Épictète à [ma situation actuelle]. Identifie précisément ce qui dépend de moi et ce qui n'en dépend pas. Donne-moi 3 actions concrètes pour aujourd'hui basées uniquement sur ce qui est en mon pouvoir.", exercice:"Prends la première difficulté qui occupe ton esprit ce matin. Trace une ligne. D'un côté : ce qui dépend de toi. De l'autre : ce qui ne dépend pas de toi. Concentre toute ton énergie d'aujourd'hui sur la première colonne. Ignore consciemment la seconde.", question:"Ce soir : qu'est-ce que j'ai tenté de contrôler aujourd'hui qui ne dépendait pas de moi — et quelle énergie ai-je gaspillée dans ce combat ?", ph_matin:"Quelle difficulté occupe ton esprit ? Qu'as-tu inscrit dans chaque colonne ?", ph_soir:"Ta réponse honnête à la question du soir..." },
+  { id:2, titre:"L'Obstacle est la Voie", concept:"Amor Fati — aimer ce qui arrive", citation:{texte:"L'obstacle à l'action fait avancer l'action. Ce qui se dresse sur le chemin devient le chemin.",auteur:"Marc Aurèle, Méditations IV·20"}, principe:"Marc Aurèle ne dit pas que l'obstacle disparaît. Il dit qu'il se transforme. Ce qui te résiste n'est pas un ennemi — c'est un carburant. La résistance révèle où ta force doit aller. Chaque difficulté contient sa propre solution si tu changes de regard.", prompt:"Selon la philosophie stoïcienne et la pensée de Marc Aurèle, comment puis-je transformer [mon obstacle actuel] en élan ? Identifie ce que cet obstacle révèle sur moi, ce qu'il m'enseigne, et les 3 actions concrètes que je peux poser cette semaine.", exercice:"Identifie l'obstacle principal de ta vie en ce moment. Écris-le en une phrase. Retourne-le : qu'est-ce que cet obstacle t'oblige à développer ? Quelle force dort en toi que seul cet obstacle peut réveiller ?", question:"Ce soir : si cet obstacle n'existait pas, serais-je en train de développer la même force ? Qu'est-ce qu'il m'a appris que le confort n'aurait jamais pu m'enseigner ?", ph_matin:"Ton obstacle principal et ce qu'il t'oblige à développer...", ph_soir:"Ce que l'obstacle t'a appris aujourd'hui..." },
+  { id:3, titre:"La Prohairesis", concept:"La faculté de choix — ce qui est absolument nôtre", citation:{texte:"La maladie est un obstacle pour le corps, mais non pour la volonté, à moins qu'elle ne le veuille elle-même.",auteur:"Épictète, Manuel §9"}, principe:"La prohairesis est ta faculté de choix délibéré. C'est la seule chose que personne ne peut t'enlever — ni les circonstances, ni les autres, ni le temps. Même enchaîné, même au fond de l'échec le plus total, ta prohairesis reste libre. C'est la citadelle intérieure.", prompt:"Je traverse [situation difficile]. En appliquant le concept stoïcien de prohairesis, aide-moi à identifier les choix qui restent entièrement les miens. Que choisirais Épictète de faire à ma place ? Donne-moi un exercice concret pour aujourd'hui.", exercice:"Avant de prendre ta première décision importante aujourd'hui — fais une pause de 60 secondes. Demande-toi : est-ce que je réagis ou est-ce que je choisis ? Est-ce que cette action vient de ma prohairesis ou de la pression extérieure ?", question:"Ce soir : combien de fois ai-je réagi par réflexe plutôt que de choisir délibérément ? Dans quelle situation aurais-je pu exercer ma prohairesis avec plus de clarté ?", ph_matin:"Ta première décision et ton processus de choix délibéré...", ph_soir:"Les moments où tu as réagi vs choisi délibérément..." },
+  { id:4, titre:"L'Examen du Soir", concept:"Prosochê — l'attention à soi-même", citation:{texte:"Chaque soir avant de dormir, demande-toi : qu'ai-je fait de mal ? Qu'ai-je accompli ? Qu'ai-je omis de faire ?",auteur:"Sénèque, De Ira III·36"}, principe:"Sénèque pratiquait l'examen du soir chaque jour sans exception. Pas par culpabilité — par lucidité. La prosochê est une pratique active. Tu ne te juges pas. Tu t'observes. Comme un général qui fait le bilan de la journée pour mieux préparer le lendemain.", prompt:"Joue le rôle de Sénèque qui m'interroge sur ma journée. Voici ce qui s'est passé : [décris ta journée en quelques lignes]. Pose-moi les questions que Sénèque poserait — sans indulgence mais avec bienveillance. Aide-moi à voir ce que je n'ai pas encore vu.", exercice:"Ce soir, prends 10 minutes. Écris sans filtre les réponses aux trois questions de Sénèque : Qu'ai-je fait qui s'éloignait de mes valeurs ? Qu'ai-je accompli qui en était proche ? Qu'ai-je omis de faire que j'aurais dû faire ?", question:"Ce soir : si Sénèque lisait le récit de ma journée, que dirait-il que j'ai encore du mal à m'avouer ?", ph_matin:"Ton intention pour aujourd'hui — ce que tu veux pouvoir te dire ce soir...", ph_soir:"Tes réponses aux trois questions de Sénèque..." },
+  { id:5, titre:"Le Memento Mori", concept:"La mort comme maître de vie", citation:{texte:"Que chaque jour soit comme une vie complète en lui-même.",auteur:"Sénèque, Lettres à Lucilius"}, principe:"Les stoïciens méditaient sur la mort non par morbidité — par urgence. Memento mori signifie : souviens-toi que tu mourras. Ce n'est pas une sentence. C'est une invitation à vivre pleinement maintenant. Ce qui peut disparaître demain — as-tu vraiment pris le temps de le voir aujourd'hui ?", prompt:"En appliquant la pratique stoïcienne du memento mori, aide-moi à regarder [domaine de ma vie] avec les yeux de quelqu'un qui sait que le temps est compté. Qu'est-ce que je reporte ? Qu'est-ce que je néglige ? Donne-moi une action concrète pour aujourd'hui.", exercice:"Imagine que c'est le dernier jour de ta semaine. Comment la passes-tu différemment ? Qu'est-ce que tu dis à quelqu'un que tu ne lui as pas encore dit ? Qu'est-ce que tu fais que tu repousses depuis trop longtemps ? Fais une seule de ces choses aujourd'hui.", question:"Ce soir : si c'était ma dernière journée, qu'est-ce que j'aurais voulu faire différemment ? Qu'est-ce que je peux encore changer demain ?", ph_matin:"Ce que tu ferais différemment — et l'action que tu choisis aujourd'hui...", ph_soir:"Ce que tu aurais voulu faire différemment..." },
+  { id:6, titre:"Le Logos Universel", concept:"S'aligner avec la raison du monde", citation:{texte:"Vis selon la nature. Ce qui est conforme à la raison universelle est conforme à ta nature profonde.",auteur:"Marc Aurèle, Méditations"}, principe:"Pour les stoïciens, le Logos est la raison qui organise l'univers entier. Chaque être humain porte une étincelle de ce Logos — le pneuma, le souffle. Agir selon le Logos, c'est agir en accord avec ce qu'on est profondément — non pas ce que les autres attendent, non pas ce que la peur dicte.", prompt:"En te basant sur la philosophie stoïcienne du Logos universel, aide-moi à comprendre si [ma décision ou ma direction actuelle] est alignée avec ce que je suis profondément. Quels signaux me montrent que je suis ou non en accord avec ma nature ?", exercice:"Prends une décision que tu dois prendre en ce moment. Pose cette question : est-ce que cette décision me rapproche de qui je suis profondément, ou est-ce qu'elle m'en éloigne pour satisfaire autre chose ? Écris la réponse. Puis agis en conséquence.", question:"Ce soir : dans quelle mesure ai-je été fidèle à ma nature profonde aujourd'hui — et non à ce que les circonstances ou les autres attendaient de moi ?", ph_matin:"La décision et ta réponse honnête sur l'alignement avec ta nature...", ph_soir:"Ton niveau de fidélité à ta nature aujourd'hui..." },
+  { id:7, titre:"Le Prokoptôn", concept:"Celui qui progresse — la voie sans fin", citation:{texte:"Exige de moi non pas que je sois égal aux meilleurs, mais que je sois meilleur que les mauvais — c'est déjà assez.",auteur:"Sénèque, Lettres à Lucilius"}, principe:"Le Prokoptôn n'est pas le sage accompli — c'est celui qui avance. Épictète, Marc Aurèle, Sénèque ne se proclamaient pas sages. Ils se proclamaient en chemin. Non pas la perfection comme but, mais la progression comme pratique quotidienne.", prompt:"En te basant sur le concept stoïcien de Prokoptôn, aide-moi à faire le bilan de cette semaine. Dans quel domaine [de ma vie ou de ma pratique] ai-je progressé, même imperceptiblement ? Qu'est-ce que les 7 jours passés m'ont appris sur moi-même ?", exercice:"C'est le 7ème jour. Relis ce que tu as écrit cette semaine. Cherche le fil. Qu'est-ce qui revient ? Qu'est-ce qui a changé dans ta façon de te voir ? Écris une phrase qui résume la leçon de cette semaine. Une seule. La plus honnête possible.", question:"Ce soir — et pour les jours à venir : qui est le Prokoptôn que j'aperçois en moi ? Quelle soif cette semaine a-t-elle nommée ?", ph_matin:"Ton bilan de la semaine — le fil que tu retrouves dans tes réponses...", ph_soir:"La phrase qui résume ta leçon de cette semaine..." }
 ];
 
-// ============================================================
-// ÉTAT
-// ============================================================
 let jourActif = 1;
-const CODE_VALIDE = "SOIF2024";
+let vueCahier = false;
+const CODE = "SOIF2024";
 
-// ============================================================
-// ACCÈS
-// ============================================================
 function verifierCode() {
-  const input = document.getElementById('code-input').value.trim().toUpperCase();
-  const erreur = document.getElementById('erreur-msg');
-
-  if (input === CODE_VALIDE) {
+  const val = document.getElementById('code-input').value.trim().toUpperCase();
+  const err = document.getElementById('erreur-msg');
+  if (val === CODE) {
     document.getElementById('acces-screen').style.display = 'none';
-    const app = document.getElementById('app');
-    app.style.display = 'flex';
+    document.getElementById('app').style.display = 'flex';
     initialiserApp();
   } else {
-    erreur.textContent = "Code incorrect. Vérifiez votre email d'accès.";
-    setTimeout(() => erreur.textContent = '', 3000);
+    err.textContent = "Code incorrect. Vérifiez votre email d'accès.";
+    setTimeout(() => err.textContent = '', 3000);
   }
 }
+document.getElementById('code-input').addEventListener('keydown', e => { if (e.key === 'Enter') verifierCode(); });
 
-document.getElementById('code-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') verifierCode();
-});
+function initialiserApp() { construireNav(); majDots(); afficherJour(1); }
 
-// ============================================================
-// INITIALISATION
-// ============================================================
-function initialiserApp() {
-  construireNavigation();
-  mettreAJourProgress();
-  afficherJour(jourActif);
+function cle(id, type) { return 'rds_j' + id + '_' + type; }
+function save(id, type, val) { localStorage.setItem(cle(id,type), val); }
+function load(id, type) { return localStorage.getItem(cle(id,type)) || ''; }
+function estFait(id) { return localStorage.getItem(cle(id,'done')) === '1'; }
+function marquerFait(id) { localStorage.setItem(cle(id,'done'), '1'); }
+
+function dernierDebloque() {
+  for (let i = JOURS.length; i >= 1; i--) { if (estFait(i)) return Math.min(i+1, JOURS.length); }
+  return 1;
 }
+function estDebloque(id) { return id <= dernierDebloque(); }
 
-function construireNavigation() {
+function construireNav() {
   const nav = document.getElementById('nav-jours');
   nav.innerHTML = '';
   JOURS.forEach(j => {
     const btn = document.createElement('button');
-    btn.className = 'btn-jour' + (j.id === jourActif ? ' actif' : '') + (estComplete(j.id) ? ' complete' : '');
-    btn.textContent = `Jour ${j.id}`;
-    btn.onclick = () => afficherJour(j.id);
+    const fait = estFait(j.id);
+    const actif = j.id === jourActif && !vueCahier;
+    const debloque = estDebloque(j.id);
+    btn.className = 'btn-jour' + (actif?' actif':'') + (fait?' fait':'') + (!debloque?' verrouille':'');
+    if (!debloque) {
+      btn.innerHTML = 'Jour ' + j.id + ' <span class="icone-verrou">🔒</span>';
+      btn.disabled = true;
+    } else {
+      btn.textContent = 'Jour ' + j.id;
+      btn.onclick = () => { vueCahier = false; afficherJour(j.id); };
+    }
     nav.appendChild(btn);
   });
+  const btnC = document.createElement('button');
+  btnC.className = 'btn-cahier' + (vueCahier?' actif':'');
+  btnC.textContent = '📖 Mon Cahier';
+  btnC.onclick = afficherCahier;
+  nav.appendChild(btnC);
+  setTimeout(() => {
+    const a = nav.querySelector('.btn-jour.actif');
+    if (a) a.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+  }, 100);
 }
 
-function mettreAJourProgress() {
-  const container = document.getElementById('header-progress');
-  container.innerHTML = '';
+function majDots() {
+  const c = document.getElementById('header-dots');
+  c.innerHTML = '';
   JOURS.forEach(j => {
-    const dot = document.createElement('div');
-    dot.className = 'progress-dot' + (j.id === jourActif ? ' actif' : '') + (estComplete(j.id) ? ' complete' : '');
-    container.appendChild(dot);
+    const d = document.createElement('div');
+    d.className = 'dot' + (j.id===jourActif&&!vueCahier?' actif':'') + (estFait(j.id)?' fait':'');
+    c.appendChild(d);
   });
 }
 
-// ============================================================
-// STOCKAGE LOCAL
-// ============================================================
-function cle(jourId, type) {
-  return `prokoptон_j${jourId}_${type}`;
-}
-
-function sauvegarder(jourId, type, valeur) {
-  localStorage.setItem(cle(jourId, type), valeur);
-}
-
-function charger(jourId, type) {
-  return localStorage.getItem(cle(jourId, type)) || '';
-}
-
-function estComplete(jourId) {
-  return localStorage.getItem(cle(jourId, 'complete')) === '1';
-}
-
-function marquerComplete(jourId) {
-  localStorage.setItem(cle(jourId, 'complete'), '1');
-}
-
-// ============================================================
-// AFFICHAGE JOUR
-// ============================================================
 function afficherJour(id) {
-  jourActif = id;
+  jourActif = id; vueCahier = false;
   const j = JOURS.find(x => x.id === id);
   if (!j) return;
+  document.getElementById('header-centre').textContent = 'Jour ' + id;
+  document.getElementById('app-content').style.display = 'block';
+  document.getElementById('vue-cahier').style.display = 'none';
+  construireNav(); majDots();
 
-  document.getElementById('header-jour').textContent = `Jour ${id}`;
-  construireNavigation();
-  mettreAJourProgress();
+  if (!estDebloque(id)) {
+    const prev = JOURS.find(x => x.id === id-1);
+    document.getElementById('app-content').innerHTML = '<div class="jour-verrouille"><div class="verrou-icone">🔒</div><h2 class="verrou-titre">' + j.titre + '</h2><p class="verrou-texte">Ce jour se déverrouille après avoir complété le Jour ' + (id-1) + (prev?' — '+prev.titre:'') + '.<br><br><em>La progression ne se force pas. Elle se mérite.</em></p></div>';
+    return;
+  }
 
-  const promptTexteFormate = j.prompt.replace(/\[([^\]]+)\]/g, '<span class="variable">[$1]</span>');
-  const complete = estComplete(id);
+  const pf = j.prompt.replace(/\[([^\]]+)\]/g, '<span class="variable">[$1]</span>');
+  const fait = estFait(id);
+  const vm = load(id,'matin'), vs = load(id,'soir');
 
-  const html = `
+  document.getElementById('app-content').innerHTML = `
     <div class="jour-header">
       <div class="jour-numero">Jour ${id} · Pratique Stoïcienne</div>
       <h2 class="jour-titre">${j.titre}</h2>
       <p class="jour-concept">${j.concept}</p>
     </div>
-
     <div class="section">
       <div class="section-label">Citation du jour</div>
-      <div class="citation-bloc">
-        <p class="citation-texte">« ${j.citation.texte} »</p>
-        <p class="citation-auteur">— ${j.citation.auteur}</p>
-      </div>
+      <div class="citation-bloc"><p class="citation-texte">« ${j.citation.texte} »</p><p class="citation-auteur">— ${j.citation.auteur}</p></div>
     </div>
-
     <div class="section">
       <div class="section-label">Le Principe</div>
       <p class="texte-bloc">${j.principe}</p>
     </div>
-
     <div class="section">
       <div class="section-label">Prompt à utiliser</div>
       <div class="prompt-bloc">
-        <p class="prompt-texte" id="prompt-texte-${id}">${promptTexteFormate}</p>
-        <button class="btn-copier" id="btn-copier-${id}" onclick="copierPrompt(${id})">
-          ⬜ COPIER LE PROMPT
-        </button>
+        <p class="prompt-texte">${pf}</p>
+        <button class="btn-copier" id="bcp-${id}" onclick="copierPrompt(${id})">⬜ COPIER LE PROMPT</button>
       </div>
     </div>
-
     <div class="section">
       <div class="section-label">L'Exercice du jour</div>
-      <div class="exercice-bloc">
-        <p class="exercice-texte">${j.exercice}</p>
-      </div>
+      <div class="exercice-bloc"><p class="exercice-texte">${j.exercice}</p></div>
     </div>
-
     <div class="section">
       <div class="section-label">Ma réponse — ce matin</div>
-      <textarea 
-        class="reponse-textarea" 
-        id="reponse-matin-${id}"
-        placeholder="${j.placeholder_matin}"
-        oninput="sauvegarder(${id}, 'matin', this.value)"
-      >${charger(id, 'matin')}</textarea>
+      <div class="reponse-wrap">
+        <textarea class="reponse-textarea" placeholder="${j.ph_matin}" oninput="autoSave(${id},'matin',this.value,'si-m-${id}')">${vm}</textarea>
+        <div class="saved-indicator${vm?' visible':''}" id="si-m-${id}">✓ ENREGISTRÉ</div>
+      </div>
     </div>
-
     <div class="section">
       <div class="section-label">Question du soir</div>
       <div class="question-bloc">
         <p class="question-texte">${j.question}</p>
-        <textarea 
-          class="reponse-textarea" 
-          id="reponse-soir-${id}"
-          placeholder="${j.placeholder_soir}"
-          oninput="sauvegarder(${id}, 'soir', this.value)"
-        >${charger(id, 'soir')}</textarea>
+        <div class="reponse-wrap">
+          <textarea class="reponse-textarea" placeholder="${j.ph_soir}" oninput="autoSave(${id},'soir',this.value,'si-s-${id}')">${vs}</textarea>
+          <div class="saved-indicator${vs?' visible':''}" id="si-s-${id}">✓ ENREGISTRÉ</div>
+        </div>
       </div>
     </div>
-
-    <button 
-      class="btn-valider${complete ? ' complete' : ''}" 
-      id="btn-valider-${id}"
-      onclick="validerJour(${id})"
-    >
-      ${complete ? '✓ JOURNÉE COMPLÈTE' : 'VALIDER MA JOURNÉE'}
-    </button>
-
-    <div class="completion-msg${complete ? ' visible' : ''}" id="completion-${id}">
+    <button class="btn-valider${fait?' complete':''}" id="bv-${id}" onclick="validerJour(${id})">${fait?'✓ JOURNÉE COMPLÈTE':'VALIDER MA JOURNÉE'}</button>
+    <div class="completion-msg${fait?' visible':''}" id="cm-${id}">
       <div class="completion-symbole">◈</div>
-      <p class="completion-texte">${id < 7 ? `Bien. Demain, Jour ${id + 1} t'attend.<br><em>Arkeï Prokoptô.</em>` : `Tu as complété les 7 jours.<br><em>La soif, tu l'as nommée. Continue à avancer.</em>`}</p>
-    </div>
-  `;
-
-  const content = document.getElementById('app-content');
-  content.innerHTML = html;
-  content.scrollTop = 0;
-  window.scrollTo(0, 0);
+      <p class="completion-texte">${id<7?'Bien. Demain, Jour '+(id+1)+' t\'attend.<br><em>Arkeï Prokoptô.</em>':'Tu as complété les 7 jours.<br><em>La soif, tu l\'as nommée. Continue à avancer.</em>'}</p>
+    </div>`;
+  window.scrollTo(0,0);
 }
 
-// ============================================================
-// COPIER PROMPT
-// ============================================================
+function autoSave(id, type, val, indId) {
+  save(id, type, val);
+  const el = document.getElementById(indId);
+  if (el) el.classList.add('visible');
+}
+
 function copierPrompt(id) {
   const j = JOURS.find(x => x.id === id);
   navigator.clipboard.writeText(j.prompt).then(() => {
-    const btn = document.getElementById(`btn-copier-${id}`);
-    btn.textContent = '✓ COPIÉ';
-    btn.classList.add('copie');
-    setTimeout(() => {
-      btn.textContent = '⬜ COPIER LE PROMPT';
-      btn.classList.remove('copie');
-    }, 2000);
+    const btn = document.getElementById('bcp-'+id);
+    btn.textContent = '✓ COPIÉ'; btn.classList.add('copie');
+    setTimeout(() => { btn.textContent = '⬜ COPIER LE PROMPT'; btn.classList.remove('copie'); }, 2000);
   });
 }
 
-// ============================================================
-// VALIDER JOUR
-// ============================================================
 function validerJour(id) {
-  marquerComplete(id);
-  const btn = document.getElementById(`btn-valider-${id}`);
-  btn.textContent = '✓ JOURNÉE COMPLÈTE';
-  btn.classList.add('complete');
-  const msg = document.getElementById(`completion-${id}`);
-  msg.classList.add('visible');
-  construireNavigation();
-  mettreAJourProgress();
+  marquerFait(id);
+  const btn = document.getElementById('bv-'+id);
+  if (btn) { btn.textContent = '✓ JOURNÉE COMPLÈTE'; btn.classList.add('complete'); }
+  const msg = document.getElementById('cm-'+id);
+  if (msg) { msg.classList.add('visible'); setTimeout(() => msg.scrollIntoView({behavior:'smooth',block:'center'}), 100); }
+  construireNav(); majDots();
+}
 
-  // Auto-scroll vers le message
-  setTimeout(() => msg.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+function afficherCahier() {
+  vueCahier = true;
+  document.getElementById('header-centre').textContent = 'Mon Cahier';
+  document.getElementById('app-content').style.display = 'none';
+  const cahier = document.getElementById('vue-cahier');
+  cahier.style.display = 'block';
+  construireNav(); majDots();
+
+  const entrees = JOURS.filter(j => load(j.id,'matin') || load(j.id,'soir'));
+  let html = '<div class="cahier-header"><div class="jour-numero">Mes Pensées · Journal Personnel</div><h2 class="cahier-titre">Mon Cahier Stoïcien</h2><p class="cahier-sous-titre">Ce que j\'ai écrit — pour moi-même</p></div>';
+
+  if (entrees.length === 0) {
+    html += '<p class="cahier-vide">Ton cahier est vide pour l\'instant.<br>Commence le Jour 1 et reviens ici pour relire ta progression.</p>';
+  } else {
+    entrees.forEach((j, i) => {
+      const m = load(j.id,'matin'), s = load(j.id,'soir');
+      html += '<div class="cahier-entree" style="animation-delay:' + (i*0.08) + 's"><div class="cahier-entree-titre">Jour ' + j.id + ' · ' + j.titre + '</div><div class="cahier-entree-concept">' + j.concept + '</div>';
+      html += '<div class="cahier-reponse-label">Ce matin</div>' + (m ? '<div class="cahier-reponse-texte">'+m+'</div>' : '<p class="cahier-vide-reponse">Rien d\'écrit ce matin.</p>');
+      html += '<div class="cahier-reponse-label">Ce soir</div>' + (s ? '<div class="cahier-reponse-texte">'+s+'</div>' : '<p class="cahier-vide-reponse">Rien d\'écrit ce soir.</p>');
+      html += '</div>';
+    });
+  }
+  cahier.innerHTML = html;
+  window.scrollTo(0,0);
 }
 </script>
 </body>
